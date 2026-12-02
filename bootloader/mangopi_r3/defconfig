@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+#
 # Zephyr profile: fixed Application layout + container image.
 # board.json is in this profile directory; relative paths resolve here.
 CONFIG_BOOT_BOARD_CONFIG_PATH="board.json"
