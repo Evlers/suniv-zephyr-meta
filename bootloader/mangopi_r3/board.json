@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "name": "mangopi_r3",
+
+  "clock": {
+    "oscillator_hz": 24000000,
+    "cpu_hz": 408000000,
+    "video_pll_hz": 297000000
+  },
+
+  "dram": {
+    "base": "0x80000000",
+    "clock_hz": 156000000,
+    "access_mode": 1,
+    "chip_selects": 1,
+    "ddr8_remap": 0,
+    "type": "ddr",
+    "bus_width": 16,
+    "column_width": 10,
+    "row_width": 13,
+    "banks": 4,
+    "cas": 3
+  },
+
+  "console": {
+    "instance": 1,
+    "input_clock_hz": 100000000,
+    "baud_rate": 115200,
+
+    "tx_pin": { "port": "A", "pin": 3, "function": 5, "pull": "none", "drive": 1 },
+    "rx_pin": { "port": "A", "pin": 2, "function": 5, "pull": "up",   "drive": 1 }
+  },
+
+  "boot_flash": {
+    "instance": 0,
+    "chip_select": 0,
+    "mode": 0,
+    "input_clock_hz": 200000000,
+    "frequency_hz": 50000000,
+
+    "clock_pin":       { "port": "C", "pin": 0, "function": 2, "pull": "none", "drive": 2 },
+    "chip_select_pin": { "port": "C", "pin": 1, "function": 2, "pull": "up",   "drive": 2 },
+    "miso_pin":        { "port": "C", "pin": 2, "function": 2, "pull": "none", "drive": 2 },
+    "mosi_pin":        { "port": "C", "pin": 3, "function": 2, "pull": "up",   "drive": 2 }
+  }
+}

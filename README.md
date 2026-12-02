@@ -1,0 +1,206 @@
+# Allwinner suniv Zephyr Workspace
+
+[简体中文](README.zh-CN.md) | English
+
+This workspace provides Zephyr 4.5 support, examples and debug records for the
+Allwinner suniv family (F1C100s / F1C200s, ARM926EJ-S).
+
+The workspace follows west's T3 topology: the workspace root is not a git
+repository; this `meta/` directory is the west manifest repository.
+
+## Layout
+
+```text
+suniv-zephyr-workspace/
+├── .venv/                     # Python/west environment
+├── .west/                     # west init
+├── meta/                      # this repository
+│   ├── west.yml               # Zephyr, adapter, examples, bootloader and modules
+│   ├── env.sh                 # ZEPHYR_BASE / SUNIV_MODULE_DIR / toolchain
+│   ├── bootloader/mangopi_r3/ # bootloader profile (defconfig + board.json)
+│   └── README.md
+│
+├── zephyr/                    # west project: Zephyr v4.5.0 + ARM9 patches
+├── modules/                   # west projects: picolibc and littlefs
+├── zephyr-suniv/              # west project: adapter
+├── zephyr-suniv-examples/     # west project: examples
+└── suniv-bootloader/          # west project: bootloader
+```
+
+The adapter and examples repositories describe only their own contents.
+Cross-repository build, flashing and debug-record instructions live here.
+
+## Repositories
+
+- Adapter: [zephyr-suniv](../zephyr-suniv/README.md)
+  - SoCs: `soc/allwinner/suniv/`
+  - Boards: `boards/allwinner/`
+  - Drivers, devicetree bindings, ARM9 patches
+- Examples: [zephyr-suniv-examples](../zephyr-suniv-examples/README.md)
+  - Driver examples: `drivers/`
+  - Application examples: `applications/`
+- Bootloader: [suniv-bootloader](https://github.com/Evlers/suniv-bootloader)
+  - Generic F1C100s/F1C200s bootloader
+
+## Environment setup
+
+Requirements: git, Python 3, west, an ARM GNU `arm-none-eabi` toolchain, and
+`xfel` for FEL loading.
+
+To create a new workspace, create the topdir and the virtual environment inside
+it:
+
+```sh
+mkdir suniv-zephyr-workspace
+cd suniv-zephyr-workspace
+
+python3 -m venv .venv
+. .venv/bin/activate
+pip install west
+
+west init -m https://github.com/Evlers/suniv-zephyr-meta .
+west update
+pip install -r zephyr/scripts/requirements.txt
+```
+
+Apply the ARM9 patch series on first use or after changing the Zephyr version:
+
+```sh
+west update
+zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr"
+```
+
+Revert them with:
+
+```sh
+zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr" revert
+```
+
+### Activate
+
+After setup, activate the environment in every new shell:
+
+```sh
+source meta/env.sh
+```
+
+`env.sh` sets:
+
+- `ZEPHYR_BASE=<workspace>/zephyr`
+- `SUNIV_MODULE_DIR=<workspace>/zephyr-suniv`
+- `SUNIV_EXAMPLES_DIR=<workspace>/zephyr-suniv-examples`
+- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv`
+- `PATH` with `<workspace>/.venv/bin`
+- the cross-compilation toolchain
+
+Set the ARM toolchain before sourcing it if the default path is not used:
+
+```sh
+export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile
+export CROSS_COMPILE=/path/to/gcc-arm-none-eabi/bin/arm-none-eabi-
+source meta/env.sh
+```
+
+## Modules
+
+`meta/west.yml` is the single source of truth. The imported Zephyr manifest is
+filtered with `name-allowlist`:
+
+| Module | Required by |
+| --- | --- |
+| `picolibc` | all current samples |
+| `littlefs` | the LittleFS sample/configuration |
+
+Add a module by appending its west project name to the allowlist and running
+`west update`. List all projects with:
+
+```sh
+west list -f '{name} {path}'
+```
+
+## Building examples
+
+Each example uses its own build directory. Run the commands from the workspace
+root:
+
+```sh
+source meta/env.sh
+west build -b mangopi_r3 \
+    -d zephyr-suniv-examples/build/spi_nor \
+    zephyr-suniv-examples/drivers/spi_nor
+```
+
+Build output goes to `zephyr-suniv-examples/build/<sample>/`.
+
+| Example | Build directory (`-d`) | Source path |
+| --- | --- | --- |
+| Driver: SPI NOR | `zephyr-suniv-examples/build/spi_nor` | `zephyr-suniv-examples/drivers/spi_nor` |
+| Driver: DMA | `zephyr-suniv-examples/build/dma` | `zephyr-suniv-examples/drivers/dma` |
+| Driver: GPIO | `zephyr-suniv-examples/build/gpio` | `zephyr-suniv-examples/drivers/gpio` |
+| Driver: SD/MMC | `zephyr-suniv-examples/build/mmc` | `zephyr-suniv-examples/drivers/mmc` |
+| Driver: counter | `zephyr-suniv-examples/build/counter` | `zephyr-suniv-examples/drivers/counter` |
+| Application: minimal | `zephyr-suniv-examples/build/minimal` | `zephyr-suniv-examples/applications/minimal` |
+| Application: LittleFS | `zephyr-suniv-examples/build/littlefs` | `zephyr-suniv-examples/applications/littlefs` |
+
+## Flashing
+
+Run the commands below from the workspace root. Connect the board's FEL USB
+device to the host; `xfel version` must enumerate it:
+
+```sh
+xfel version
+```
+
+### RAM run
+
+This is the normal development path; it writes DDR only, not SPI NOR:
+
+```sh
+xfel ddr f1c200s
+xfel write 0x80000000 zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin
+xfel exec 0x80000000
+```
+
+The console is UART1 on the CH340; connect it to the host and use the
+corresponding serial device at 115200 (for example `/dev/ttyUSB0`).
+
+### SPI NOR boot
+
+The bootloader layout is:
+
+| Offset | Content |
+| --- | --- |
+| `0x000000` | bootloader |
+| `0x100000` | application image or container |
+| `0x900000` | LittleFS storage |
+
+Build the bootloader with the MangoPi R3 profile, package a Zephyr image as a
+container, then write both. The board must be in FEL:
+
+```sh
+cmake -S suniv-bootloader -B suniv-bootloader/build-zephyr \
+    -DBOOTLOADER_DEFCONFIG=meta/bootloader/mangopi_r3/defconfig
+cmake --build suniv-bootloader/build-zephyr -j8
+
+python3 suniv-bootloader/tools/mkcontainer.py \
+    --input zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin \
+    --output zephyr-suniv-examples/build/spi_nor/app.img \
+    --load 0x80000000 --entry 0x80000000
+
+xfel spinor write 0x00000000 suniv-bootloader/build-zephyr/bootloader.bin
+xfel spinor write 0x00100000 zephyr-suniv-examples/build/spi_nor/app.img
+xfel reset
+```
+
+`xfel spinor write` erases as needed. To return to FEL from the Zephyr shell,
+run `fel`; `kernel reboot cold` is only a normal reboot when a bootable image
+exists.
+
+## Test records
+
+- Per-example method, serial logs and results:
+  each example's `README.md` under `zephyr-suniv-examples/...`;
+- Cross-example bring-up, MMU/cache and PLL notes are kept in the workspace
+  outside this repository;
+- Adapter status and driver support matrix:
+  `zephyr-suniv/README.md`.

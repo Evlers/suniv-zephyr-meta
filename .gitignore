@@ -1,0 +1,7 @@
+# Build output and raw captures are local to the workspace.
+*.raw
+*.log
+*.swp
+*~
+__pycache__/
+*.py[cod]

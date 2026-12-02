@@ -1,0 +1,33 @@
+manifest:
+  remotes:
+    - name: zephyrproject
+      url-base: https://github.com/zephyrproject-rtos
+    - name: suniv
+      url-base: https://github.com/Evlers
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject
+      revision: v4.5.0
+      import:
+        name-allowlist:
+          - picolibc
+          - littlefs
+
+    - name: zephyr-suniv
+      remote: suniv
+      revision: dd13740a908ffb4a4e9cd4d1d14efb89a6ce03aa
+      path: zephyr-suniv
+
+    - name: zephyr-suniv-examples
+      remote: suniv
+      revision: 3ee93d85c7328cf45599850035f8038e9b41a15f
+      path: zephyr-suniv-examples
+
+    - name: suniv-bootloader
+      remote: suniv
+      revision: 39782ae57bbd35be1871835826c1bedf539585cf
+      path: suniv-bootloader
+
+  self:
+    path: meta
