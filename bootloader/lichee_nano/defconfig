@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lichee Nano profile: fixed Application layout + container image.
+# board.json is in this profile directory; relative paths resolve here.
+CONFIG_BOOT_BOARD_CONFIG_PATH="board.json"
+CONFIG_BOOT_USING_PARTITION_TABLE=n
+CONFIG_BOOT_APPLICATION_OFFSET=0x00100000
+CONFIG_BOOT_APPLICATION_MAX_SIZE=0x00800000
+CONFIG_BOOT_APPLICATION_LOAD_ADDRESS=0x80000000
+CONFIG_BOOT_CONTAINER_IMAGE=y

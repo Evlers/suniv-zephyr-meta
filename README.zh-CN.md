@@ -17,11 +17,14 @@ suniv-zephyr-workspace/
 ├── meta/                      # 本仓库
 │   ├── west.yml               # Zephyr、适配仓库、示例仓库、bootloader 和模块
 │   ├── env.sh                 # ZEPHYR_BASE / SUNIV_MODULE_DIR / 工具链
-│   ├── bootloader/mangopi_r3/ # bootloader profile（defconfig + board.json）
+│   ├── bootloader/            # 板级 profile
+│   │   ├── README.md          # 构建/烧录说明
+│   │   ├── mangopi_r3/        # defconfig + board.json
+│   │   └── lichee_nano/       # defconfig + board.json
 │   └── README.md
 │
 ├── zephyr/                    # west project：Zephyr v4.5.0 + ARM9 补丁
-├── modules/                   # west projects：picolibc、littlefs
+├── modules/                   # west project：导入模块
 ├── zephyr-suniv/              # west project：适配仓库
 ├── zephyr-suniv-examples/     # west project：示例仓库
 └── suniv-bootloader/          # west project：bootloader
@@ -41,6 +44,7 @@ suniv-zephyr-workspace/
   - 应用示例：`applications/`
 - Bootloader：[suniv-bootloader](https://github.com/Evlers/suniv-bootloader)
   - 通用 F1C100s/F1C200s bootloader
+  - 工作区 profile：[bootloader/README.md](bootloader/README.md)
 
 ## 环境搭建
 
@@ -159,8 +163,9 @@ xfel write 0x80000000 zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin
 xfel exec 0x80000000
 ```
 
-串口是 UART1 上的 CH340；接到主机后使用对应串口设备，115200（例如
-`/dev/ttyUSB0`）。
+串口随开发板不同：MangoPi R3 使用 UART1 PA2/PA3，Lichee Nano 使用 UART0
+PE0/PE1。接到主机后使用对应串口设备，115200（例如 `/dev/ttyUSB0` 或
+`/dev/ttyACM0`）。
 
 ### SPI NOR 启动
 
@@ -172,20 +177,21 @@ bootloader 布局：
 | `0x100000` | 应用镜像或 container |
 | `0x900000` | LittleFS storage |
 
-用 MangoPi R3 profile 构建 bootloader，把 Zephyr 镜像打包成 container，然后
-写入两者。板子必须已经在 FEL：
+用目标板级 profile（`mangopi_r3` 或 `lichee_nano`）构建 bootloader，把 Zephyr
+镜像打包成 container，然后写入两者。板子必须已经在 FEL：
 
 ```sh
-cmake -S suniv-bootloader -B suniv-bootloader/build-zephyr \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/mangopi_r3/defconfig
-cmake --build suniv-bootloader/build-zephyr -j8
+BOARD=mangopi_r3   # 或 lichee_nano
+cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
+    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
+cmake --build suniv-bootloader/build-$BOARD -j8
 
 python3 suniv-bootloader/tools/mkcontainer.py \
     --input zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin \
     --output zephyr-suniv-examples/build/spi_nor/app.img \
     --load 0x80000000 --entry 0x80000000
 
-xfel spinor write 0x00000000 suniv-bootloader/build-zephyr/bootloader.bin
+xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
 xfel spinor write 0x00100000 zephyr-suniv-examples/build/spi_nor/app.img
 xfel reset
 ```

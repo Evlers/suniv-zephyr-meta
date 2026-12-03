@@ -17,11 +17,14 @@ suniv-zephyr-workspace/
 ├── meta/                      # this repository
 │   ├── west.yml               # Zephyr, adapter, examples, bootloader and modules
 │   ├── env.sh                 # ZEPHYR_BASE / SUNIV_MODULE_DIR / toolchain
-│   ├── bootloader/mangopi_r3/ # bootloader profile (defconfig + board.json)
+│   ├── bootloader/            # board profiles
+│   │   ├── README.md          # build/flash guide
+│   │   ├── mangopi_r3/        # defconfig + board.json
+│   │   └── lichee_nano/       # defconfig + board.json
 │   └── README.md
 │
 ├── zephyr/                    # west project: Zephyr v4.5.0 + ARM9 patches
-├── modules/                   # west projects: picolibc and littlefs
+├── modules/                   # west project: imported modules
 ├── zephyr-suniv/              # west project: adapter
 ├── zephyr-suniv-examples/     # west project: examples
 └── suniv-bootloader/          # west project: bootloader
@@ -41,6 +44,7 @@ Cross-repository build, flashing and debug-record instructions live here.
   - Application examples: `applications/`
 - Bootloader: [suniv-bootloader](https://github.com/Evlers/suniv-bootloader)
   - Generic F1C100s/F1C200s bootloader
+  - Workspace profiles: [bootloader/README.md](bootloader/README.md)
 
 ## Environment setup
 
@@ -161,8 +165,9 @@ xfel write 0x80000000 zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin
 xfel exec 0x80000000
 ```
 
-The console is UART1 on the CH340; connect it to the host and use the
-corresponding serial device at 115200 (for example `/dev/ttyUSB0`).
+The console depends on the board: MangoPi R3 uses UART1 on PA2/PA3, while
+Lichee Nano uses UART0 on PE0/PE1. Connect it at 115200 (for example
+`/dev/ttyUSB0` or `/dev/ttyACM0`).
 
 ### SPI NOR boot
 
@@ -174,20 +179,22 @@ The bootloader layout is:
 | `0x100000` | application image or container |
 | `0x900000` | LittleFS storage |
 
-Build the bootloader with the MangoPi R3 profile, package a Zephyr image as a
-container, then write both. The board must be in FEL:
+Build the bootloader with the target board profile (`mangopi_r3` or
+`lichee_nano`), package a Zephyr image as a container, then write both. The
+board must be in FEL:
 
 ```sh
-cmake -S suniv-bootloader -B suniv-bootloader/build-zephyr \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/mangopi_r3/defconfig
-cmake --build suniv-bootloader/build-zephyr -j8
+BOARD=mangopi_r3   # or lichee_nano
+cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
+    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
+cmake --build suniv-bootloader/build-$BOARD -j8
 
 python3 suniv-bootloader/tools/mkcontainer.py \
     --input zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin \
     --output zephyr-suniv-examples/build/spi_nor/app.img \
     --load 0x80000000 --entry 0x80000000
 
-xfel spinor write 0x00000000 suniv-bootloader/build-zephyr/bootloader.bin
+xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
 xfel spinor write 0x00100000 zephyr-suniv-examples/build/spi_nor/app.img
 xfel reset
 ```
