@@ -15,8 +15,8 @@ suniv-zephyr-workspace/
 ├── .venv/                     # Python/west 环境
 ├── .west/                     # west init 生成
 ├── meta/                      # 本仓库
-│   ├── west.yml               # Zephyr、适配仓库、示例仓库、bootloader 和模块
-│   ├── env.sh                 # ZEPHYR_BASE / SUNIV_MODULE_DIR / 工具链
+│   ├── west.yml               # Zephyr、适配仓库、示例仓库、组件仓库、bootloader 和模块
+│   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
 │   ├── bootloader/            # 板级 profile
 │   │   ├── README.md          # 构建/烧录说明
 │   │   ├── mangopi_r3/        # defconfig + board.json
@@ -26,12 +26,12 @@ suniv-zephyr-workspace/
 ├── zephyr/                    # west project：Zephyr v4.5.0 + ARM9 补丁
 ├── modules/                   # west project：导入模块
 ├── zephyr-suniv/              # west project：适配仓库
+├── zephyr-components/         # west project：SoC 外部器件驱动
 ├── zephyr-suniv-examples/     # west project：示例仓库
 └── suniv-bootloader/          # west project：bootloader
 ```
 
-适配仓库和示例仓库的 README 只描述各自仓库内容；跨仓库构建、烧录和调试记录
-说明放在这里。
+适配仓库、组件仓库和示例仓库的 README 只描述各自仓库内容。
 
 ## 仓库
 
@@ -39,6 +39,9 @@ suniv-zephyr-workspace/
   - SoC：`soc/allwinner/suniv/`
   - 板级：`boards/allwinner/`
   - 驱动、devicetree binding、ARM9 补丁
+- 组件仓库：[zephyr-components](../zephyr-components/README.md)
+  - SoC 外部器件驱动：面板、触摸、PMIC、音频、传感器
+  - devicetree binding 和 vendor prefix
 - 示例仓库：[zephyr-suniv-examples](../zephyr-suniv-examples/README.md)
   - 驱动示例：`drivers/`
   - 应用示例：`applications/`
@@ -91,8 +94,9 @@ source meta/env.sh
 
 - `ZEPHYR_BASE=<workspace>/zephyr`
 - `SUNIV_MODULE_DIR=<workspace>/zephyr-suniv`
+- `COMPONENTS_MODULE_DIR=<workspace>/zephyr-components`
 - `SUNIV_EXAMPLES_DIR=<workspace>/zephyr-suniv-examples`
-- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv`
+- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv;<workspace>/zephyr-components`
 - `PATH` 加入 `<workspace>/.venv/bin`
 - 交叉编译工具链
 
@@ -114,8 +118,10 @@ manifest：
 | `picolibc` | 当前所有示例 |
 | `littlefs` | LittleFS 示例/配置 |
 
-增加模块时，把 west project 名追加到 allowlist，然后运行 `west update`。
-列出所有 project：
+`picolibc`、`littlefs` 来自过滤后的 Zephyr manifest；`zephyr-components` 是在
+`meta/west.yml` 中显式固定版本的 project。
+`zephyr-components` 提供 SoC 外部器件的可复用驱动。增加 Zephyr 自带模块时，
+把 west project 名追加到 allowlist，然后运行 `west update`。列出所有 project：
 
 ```sh
 west list -f '{name} {path}'

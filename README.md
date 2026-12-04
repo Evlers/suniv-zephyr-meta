@@ -15,8 +15,8 @@ suniv-zephyr-workspace/
 ├── .venv/                     # Python/west environment
 ├── .west/                     # west init
 ├── meta/                      # this repository
-│   ├── west.yml               # Zephyr, adapter, examples, bootloader and modules
-│   ├── env.sh                 # ZEPHYR_BASE / SUNIV_MODULE_DIR / toolchain
+│   ├── west.yml               # Zephyr, adapter, examples, components, bootloader and modules
+│   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
 │   ├── bootloader/            # board profiles
 │   │   ├── README.md          # build/flash guide
 │   │   ├── mangopi_r3/        # defconfig + board.json
@@ -26,12 +26,13 @@ suniv-zephyr-workspace/
 ├── zephyr/                    # west project: Zephyr v4.5.0 + ARM9 patches
 ├── modules/                   # west project: imported modules
 ├── zephyr-suniv/              # west project: adapter
+├── zephyr-components/         # west project: off-SoC component drivers
 ├── zephyr-suniv-examples/     # west project: examples
 └── suniv-bootloader/          # west project: bootloader
 ```
 
-The adapter and examples repositories describe only their own contents.
-Cross-repository build, flashing and debug-record instructions live here.
+The adapter, component and examples repositories describe only their own
+contents.
 
 ## Repositories
 
@@ -39,6 +40,9 @@ Cross-repository build, flashing and debug-record instructions live here.
   - SoCs: `soc/allwinner/suniv/`
   - Boards: `boards/allwinner/`
   - Drivers, devicetree bindings, ARM9 patches
+- Components: [zephyr-components](../zephyr-components/README.md)
+  - Reusable drivers for off-SoC components: panels, touch, PMIC, audio, sensors
+  - Devicetree bindings and vendor prefixes
 - Examples: [zephyr-suniv-examples](../zephyr-suniv-examples/README.md)
   - Driver examples: `drivers/`
   - Application examples: `applications/`
@@ -92,8 +96,9 @@ source meta/env.sh
 
 - `ZEPHYR_BASE=<workspace>/zephyr`
 - `SUNIV_MODULE_DIR=<workspace>/zephyr-suniv`
+- `COMPONENTS_MODULE_DIR=<workspace>/zephyr-components`
 - `SUNIV_EXAMPLES_DIR=<workspace>/zephyr-suniv-examples`
-- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv`
+- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv;<workspace>/zephyr-components`
 - `PATH` with `<workspace>/.venv/bin`
 - the cross-compilation toolchain
 
@@ -110,13 +115,16 @@ source meta/env.sh
 `meta/west.yml` is the single source of truth. The imported Zephyr manifest is
 filtered with `name-allowlist`:
 
-| Module | Required by |
+| Module | Used by |
 | --- | --- |
 | `picolibc` | all current samples |
 | `littlefs` | the LittleFS sample/configuration |
 
-Add a module by appending its west project name to the allowlist and running
-`west update`. List all projects with:
+`picolibc` and `littlefs` come from the filtered Zephyr manifest;
+`zephyr-components` is an explicit project pinned in `meta/west.yml`.
+`zephyr-components` provides reusable drivers for components outside the SoC.
+Add a Zephyr-provided module by appending its project name to the allowlist and
+running `west update`. List all projects with:
 
 ```sh
 west list -f '{name} {path}'
