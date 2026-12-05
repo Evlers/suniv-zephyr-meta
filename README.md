@@ -20,7 +20,8 @@ suniv-zephyr-workspace/
 │   ├── bootloader/            # board profiles
 │   │   ├── README.md          # build/flash guide
 │   │   ├── mangopi_r3/        # defconfig + board.json
-│   │   └── lichee_nano/       # defconfig + board.json
+│   │   ├── lichee_nano/       # defconfig + board.json
+│   │   └── evlers_reel/       # defconfig + board.json
 │   └── README.md
 │
 ├── zephyr/                    # west project: Zephyr v4.5.0 + ARM9 patches
@@ -151,8 +152,11 @@ Build output goes to `zephyr-suniv-examples/build/<sample>/`.
 | Driver: GPIO | `zephyr-suniv-examples/build/gpio` | `zephyr-suniv-examples/drivers/gpio` |
 | Driver: SD/MMC | `zephyr-suniv-examples/build/mmc` | `zephyr-suniv-examples/drivers/mmc` |
 | Driver: counter | `zephyr-suniv-examples/build/counter` | `zephyr-suniv-examples/drivers/counter` |
+| Driver: PWM | `zephyr-suniv-examples/build/evlers-reel-pwm` | `zephyr-suniv-examples/drivers/pwm` |
+| Driver: RGB display | `zephyr-suniv-examples/build/evlers-reel-display` | `zephyr-suniv-examples/drivers/display` |
 | Application: minimal | `zephyr-suniv-examples/build/minimal` | `zephyr-suniv-examples/applications/minimal` |
 | Application: LittleFS | `zephyr-suniv-examples/build/littlefs` | `zephyr-suniv-examples/applications/littlefs` |
+| Application: audio | `zephyr-suniv-examples/build/evlers-reel-audio` | `zephyr-suniv-examples/applications/audio` |
 
 ## Flashing
 
@@ -187,12 +191,12 @@ The bootloader layout is:
 | `0x100000` | application image or container |
 | `0x900000` | LittleFS storage |
 
-Build the bootloader with the target board profile (`mangopi_r3` or
-`lichee_nano`), package a Zephyr image as a container, then write both. The
-board must be in FEL:
+Build the bootloader with the target board profile (`mangopi_r3`,
+`lichee_nano` or `evlers_reel`), package a Zephyr image as a container, then
+write both. The board must be in FEL:
 
 ```sh
-BOARD=mangopi_r3   # or lichee_nano
+BOARD=evlers_reel  # or mangopi_r3 / lichee_nano
 cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
     -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
 cmake --build suniv-bootloader/build-$BOARD -j8

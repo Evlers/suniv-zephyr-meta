@@ -19,17 +19,17 @@ manifest:
 
     - name: zephyr-suniv
       remote: suniv
-      revision: 53e334979f468ec052407f9d3db08bb478376f8b
+      revision: 4dbe2272d29c90020298440a69da17f160edf07b
       path: zephyr-suniv
 
     - name: zephyr-suniv-examples
       remote: suniv
-      revision: 4d0220dc4b8f4e992e6d583122484539cfe50977
+      revision: 292ce7d9a61795812a6bcff634a0ab6a777cf3af
       path: zephyr-suniv-examples
 
     - name: zephyr-components
       remote: suniv
-      revision: 40a1f130d7fb0e9a8c5e42a15b787b8b4e1a87ce
+      revision: 24471f847873abe6d1ec93ecafa68b3d8520b194
       path: zephyr-components
 
     - name: suniv-bootloader

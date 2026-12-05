@@ -12,6 +12,7 @@ outside both the bootloader repository and the Zephyr adapter module.
 | --- | --- | --- | --- | --- |
 | [`mangopi_r3`](mangopi_r3/) | F1C200s | 64 MiB | UART1 PA2/PA3 | SPI0 PC0-PC3 |
 | [`lichee_nano`](lichee_nano/) | F1C100s | 32 MiB | UART0 PE0/PE1 | SPI0 PC0-PC3 |
+| [`evlers_reel`](evlers_reel/) | F1C100s | 32 MiB | UART2 PE7 (TX) / PE8 (RX) | SPI0 PC0-PC3 |
 
 Each profile directory contains:
 
@@ -29,7 +30,7 @@ a unit without editing its contents.
 From the workspace root:
 
 ```sh
-BOARD=mangopi_r3   # or lichee_nano
+BOARD=evlers_reel    # or mangopi_r3 / lichee_nano
 cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
     -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
 cmake --build suniv-bootloader/build-$BOARD -j8
@@ -61,6 +62,6 @@ Flash layout:
 | `0x100000` | application image or container |
 | `0x900000` | LittleFS storage |
 
-The console is selected by the profile: MangoPi R3 uses UART1 PA2/PA3, while
-Lichee Nano uses UART0 PE0/PE1, both at 115200. To return to FEL from the
-Zephyr shell, run `fel`.
+The console is selected by the profile: MangoPi R3 uses UART1 PA2/PA3,
+Lichee Nano uses UART0 PE0/PE1, and Evlers Reel uses UART2 PE7 (TX) / PE8 (RX),
+all at 115200. To return to FEL from the Zephyr shell, run `fel`.

@@ -20,7 +20,8 @@ suniv-zephyr-workspace/
 │   ├── bootloader/            # 板级 profile
 │   │   ├── README.md          # 构建/烧录说明
 │   │   ├── mangopi_r3/        # defconfig + board.json
-│   │   └── lichee_nano/       # defconfig + board.json
+│   │   ├── lichee_nano/       # defconfig + board.json
+│   │   └── evlers_reel/       # defconfig + board.json
 │   └── README.md
 │
 ├── zephyr/                    # west project：Zephyr v4.5.0 + ARM9 补丁
@@ -147,8 +148,11 @@ west build -b mangopi_r3 \
 | 驱动：GPIO | `zephyr-suniv-examples/build/gpio` | `zephyr-suniv-examples/drivers/gpio` |
 | 驱动：SD/MMC | `zephyr-suniv-examples/build/mmc` | `zephyr-suniv-examples/drivers/mmc` |
 | 驱动：counter | `zephyr-suniv-examples/build/counter` | `zephyr-suniv-examples/drivers/counter` |
+| 驱动：PWM | `zephyr-suniv-examples/build/evlers-reel-pwm` | `zephyr-suniv-examples/drivers/pwm` |
+| 驱动：RGB 显示 | `zephyr-suniv-examples/build/evlers-reel-display` | `zephyr-suniv-examples/drivers/display` |
 | 应用：minimal | `zephyr-suniv-examples/build/minimal` | `zephyr-suniv-examples/applications/minimal` |
 | 应用：LittleFS | `zephyr-suniv-examples/build/littlefs` | `zephyr-suniv-examples/applications/littlefs` |
+| 应用：音频 | `zephyr-suniv-examples/build/evlers-reel-audio` | `zephyr-suniv-examples/applications/audio` |
 
 ## 烧录
 
@@ -183,11 +187,12 @@ bootloader 布局：
 | `0x100000` | 应用镜像或 container |
 | `0x900000` | LittleFS storage |
 
-用目标板级 profile（`mangopi_r3` 或 `lichee_nano`）构建 bootloader，把 Zephyr
-镜像打包成 container，然后写入两者。板子必须已经在 FEL：
+用目标板级 profile（`mangopi_r3`、`lichee_nano` 或 `evlers_reel`）构建
+bootloader，把 Zephyr 镜像打包成 container，然后写入两者。板子必须已经在
+FEL：
 
 ```sh
-BOARD=mangopi_r3   # 或 lichee_nano
+BOARD=evlers_reel  # 或 mangopi_r3 / lichee_nano
 cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
     -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
 cmake --build suniv-bootloader/build-$BOARD -j8

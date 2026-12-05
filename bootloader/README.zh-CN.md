@@ -11,6 +11,7 @@
 | --- | --- | --- | --- | --- |
 | [`mangopi_r3`](mangopi_r3/) | F1C200s | 64 MiB | UART1 PA2/PA3 | SPI0 PC0-PC3 |
 | [`lichee_nano`](lichee_nano/) | F1C100s | 32 MiB | UART0 PE0/PE1 | SPI0 PC0-PC3 |
+| [`evlers_reel`](evlers_reel/) | F1C100s | 32 MiB | UART2 PE7（TX）/ PE8（RX） | SPI0 PC0-PC3 |
 
 每个 profile 目录包含：
 
@@ -27,7 +28,7 @@ profile 目录、命令执行目录、顶层工程目录解析。整个 profile 
 在工作区根目录执行：
 
 ```sh
-BOARD=mangopi_r3   # 或 lichee_nano
+BOARD=evlers_reel    # 或 mangopi_r3 / lichee_nano
 cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
     -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
 cmake --build suniv-bootloader/build-$BOARD -j8
@@ -60,4 +61,5 @@ Flash 布局：
 | `0x900000` | LittleFS storage |
 
 控制台由 profile 决定：MangoPi R3 使用 UART1 PA2/PA3，Lichee Nano 使用
-UART0 PE0/PE1，均为 115200。要从 Zephyr shell 回到 FEL，执行 `fel`。
+UART0 PE0/PE1，Evlers Reel 使用 UART2 PE7（TX）/ PE8（RX），均为 115200。
+要从 Zephyr shell 回到 FEL，执行 `fel`。
