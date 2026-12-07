@@ -19,12 +19,12 @@ manifest:
 
     - name: zephyr-suniv
       remote: suniv
-      revision: 26db496093c8e907964d0b8ad5f00de6ce2f3f3c
+      revision: main
       path: zephyr-suniv
 
     - name: zephyr-suniv-examples
       remote: suniv
-      revision: 292ce7d9a61795812a6bcff634a0ab6a777cf3af
+      revision: main
       path: zephyr-suniv-examples
 
     - name: zephyr-components
