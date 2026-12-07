@@ -17,6 +17,7 @@ suniv-zephyr-workspace/
 ├── meta/                      # 本仓库
 │   ├── west.yml               # Zephyr、适配仓库、示例仓库、组件仓库、bootloader 和模块
 │   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
+│   ├── env.ps1                # Windows PowerShell 环境入口
 │   ├── bootloader/            # 板级 profile
 │   │   ├── README.md          # 构建/烧录说明
 │   │   ├── mangopi_r3/        # defconfig + board.json
@@ -52,61 +53,87 @@ suniv-zephyr-workspace/
 
 ## 环境搭建
 
-需要 git、Python 3、west、ARM GNU `arm-none-eabi` 工具链；使用 FEL 时还需要
-`xfel`。
+需要 Git、Ninja 和 Arm GNU `arm-none-eabi` 工具链。Python 和 CMake 的最低版本以
+[west.yml](west.yml) 固定的 Zephyr 版本为准。Zephyr v4.5.0 要求 Python 3.12 和
+CMake 3.28.0 或更新版本。使用 FEL 时还需要 `xfel`。
 
-从零创建工作区时，先创建顶层目录，再在目录内创建虚拟环境：
+### 创建并激活虚拟环境
+
+新建工作区时，先创建并进入目录，再创建 `.venv`。已有工作区时直接在根目录创建 `.venv`。
+如果当前系统的 `.venv` 已存在，直接激活。
 
 ```sh
 mkdir suniv-zephyr-workspace
 cd suniv-zephyr-workspace
+python -m venv .venv
+```
 
-python3 -m venv .venv
+如果系统只提供 `python3` 命令，用 `python3 -m venv .venv`。
+
+Linux
+
+```sh
 . .venv/bin/activate
-pip install west
+```
 
+Windows PowerShell
+
+```powershell
+. .\.venv\Scripts\Activate.ps1
+```
+
+如果 PowerShell 拦截脚本且本机允许临时调整，可在当前会话执行
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` 后重试。
+
+### 初始化和安装依赖
+
+新建工作区时初始化 west 并拉取仓库。仓库已拉取时，直接安装构建依赖。
+
+```sh
+pip install west
 west init -m https://github.com/Evlers/suniv-zephyr-meta .
 west update
-pip install -r zephyr/scripts/requirements.txt
 ```
 
-首次使用或切换 Zephyr 版本后应用 ARM9 补丁：
+安装构建依赖：
 
 ```sh
-west update
-zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr"
+pip install -r zephyr/scripts/requirements-base.txt -r suniv-bootloader/tools/kconfig/requirements.txt
 ```
 
-撤销补丁：
+### 加载工作区环境
 
-```sh
-zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr" revert
-```
+搭建完成后，在每个新终端加载对应脚本，设置 Zephyr 路径和交叉编译工具链。
+以下命令使用相对路径，请在工作区根目录执行。
 
-### 激活环境
-
-环境搭建完成后，在每个新 shell 中激活：
+Linux
 
 ```sh
 source meta/env.sh
 ```
 
-`env.sh` 设置：
+Windows PowerShell
 
-- `ZEPHYR_BASE=<workspace>/zephyr`
-- `SUNIV_MODULE_DIR=<workspace>/zephyr-suniv`
-- `COMPONENTS_MODULE_DIR=<workspace>/zephyr-components`
-- `SUNIV_EXAMPLES_DIR=<workspace>/zephyr-suniv-examples`
-- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv;<workspace>/zephyr-components`
-- `PATH` 加入 `<workspace>/.venv/bin`
-- 交叉编译工具链
+```powershell
+& .\meta\env.ps1
+```
 
-如果默认工具链路径不适用，在 source 之前设置：
+Windows 从 `PATH` 查找 Arm GCC。需要指定工具链时，加载前在 Linux 执行
+`export CROSS_COMPILE=/path/to/bin/arm-none-eabi-`，或在 PowerShell 执行
+`$env:CROSS_COMPILE = 'C:/Arm Toolchain/bin/arm-none-eabi-'`。
+
+### 应用 ARM9 补丁
+
+首次构建前应用 ARM9 补丁：
 
 ```sh
-export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile
-export CROSS_COMPILE=/path/to/gcc-arm-none-eabi/bin/arm-none-eabi-
-source meta/env.sh
+python zephyr-suniv/patches/arm9/apply.py
+```
+
+撤销工作区 `zephyr/` 中的补丁时，显式传入目录和 `revert`：
+
+```sh
+python zephyr-suniv/patches/arm9/apply.py zephyr revert
 ```
 
 ## 模块
@@ -130,16 +157,13 @@ west list -f '{name} {path}'
 
 ## 构建示例
 
-每个示例使用独立的构建目录。以下命令在工作区根目录执行：
+加载工作区环境后，在根目录构建 MangoPi R3 的最小应用：
 
 ```sh
-source meta/env.sh
-west build -b mangopi_r3 \
-    -d zephyr-suniv-examples/build/spi_nor \
-    zephyr-suniv-examples/drivers/spi_nor
+west build -b mangopi_r3 -d zephyr-suniv-examples/build/minimal zephyr-suniv-examples/applications/minimal
 ```
 
-构建产物在 `zephyr-suniv-examples/build/<sample>/`。
+更换示例时，同时替换 `-d` 和源路径。共用源码时，各系统使用各自的构建目录。
 
 | 示例 | 构建目录（`-d`） | 源路径 |
 | --- | --- | --- |
@@ -156,63 +180,4 @@ west build -b mangopi_r3 \
 
 ## 烧录
 
-以下命令在工作区根目录执行。先把板子的 FEL USB 接到主机，`xfel version`
-能枚举即可：
-
-```sh
-xfel version
-```
-
-### RAM 运行
-
-日常开发使用这条路径，只写 DDR，不写 SPI NOR：
-
-```sh
-xfel ddr f1c200s
-xfel write 0x80000000 zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin
-xfel exec 0x80000000
-```
-
-串口随开发板不同：MangoPi R3 使用 UART1 PA2/PA3，Lichee Nano 使用 UART0
-PE0/PE1。接到主机后使用对应串口设备，115200（例如 `/dev/ttyUSB0` 或
-`/dev/ttyACM0`）。
-
-### SPI NOR 启动
-
-bootloader 布局：
-
-| 偏移 | 内容 |
-| --- | --- |
-| `0x000000` | bootloader |
-| `0x100000` | 应用镜像或 container |
-| `0x900000` | LittleFS storage |
-
-用目标板级 profile（`mangopi_r3`、`lichee_nano` 或 `evlers_reel`）构建
-bootloader，把 Zephyr 镜像打包成 container，然后写入两者。板子必须已经在
-FEL：
-
-```sh
-BOARD=evlers_reel  # 或 mangopi_r3 / lichee_nano
-cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
-cmake --build suniv-bootloader/build-$BOARD -j8
-
-python3 suniv-bootloader/tools/mkcontainer.py \
-    --input zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin \
-    --output zephyr-suniv-examples/build/spi_nor/app.img \
-    --load 0x80000000 --entry 0x80000000
-
-xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
-xfel spinor write 0x00100000 zephyr-suniv-examples/build/spi_nor/app.img
-xfel reset
-```
-
-`xfel spinor write` 会自动擦除。要从 Zephyr shell 回到 FEL，执行 `fel`；
-存在可启动镜像时，`kernel reboot cold` 只是普通重启。
-
-## 测试记录
-
-- 每个示例的测试方法、串口记录和结果：
-  `zephyr-suniv-examples/...` 下各示例的 `README.md`；
-- 跨示例的 bring-up、MMU/cache、PLL 等记录保存在本仓库之外的工作区；
-- 适配状态和驱动支持矩阵：`zephyr-suniv/README.md`。
+见 [Bootloader 构建、FEL RAM 运行和 SPI NOR 烧录](bootloader/README.zh-CN.md)。

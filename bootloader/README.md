@@ -27,41 +27,78 @@ a unit without editing its contents.
 
 ## Build
 
-From the workspace root:
+[Activate the virtual environment](../README.md#create-and-activate-the-virtual-environment)
+and [load the workspace environment](../README.md#load-the-workspace-environment).
+Run the commands from the workspace root. The example uses MangoPi R3. When
+changing boards, select the same board for the application and Bootloader.
+
+Configure on Linux with the default Unix Makefiles generator.
 
 ```sh
-BOARD=evlers_reel    # or mangopi_r3 / lichee_nano
-cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
-cmake --build suniv-bootloader/build-$BOARD -j8
+cmake -S suniv-bootloader -B build/bootloader-mangopi_r3 "-DBOOTLOADER_DEFCONFIG=$PWD/meta/bootloader/mangopi_r3/defconfig"
 ```
 
-The output is `suniv-bootloader/build-$BOARD/bootloader.bin`.
+Configure on Windows with Ninja.
 
-## Package and flash
+```powershell
+cmake -G Ninja -S suniv-bootloader -B build/bootloader-mangopi_r3 "-DBOOTLOADER_DEFCONFIG=$PWD/meta/bootloader/mangopi_r3/defconfig"
+```
 
-Build the application first, package it as a container, then write the
-bootloader and container. The board must be in FEL:
+Build with the configured generator.
 
 ```sh
-python3 suniv-bootloader/tools/mkcontainer.py \
-    --input  <app>/zephyr/zephyr.bin \
-    --output <app>/zephyr/zephyr.img \
-    --load 0x80000000 --entry 0x80000000
+cmake --build build/bootloader-mangopi_r3
+```
 
-xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
-xfel spinor write 0x00100000 <app>/zephyr/zephyr.img
+The output is `build/bootloader-mangopi_r3/bootloader.bin`.
+
+## Connect in FEL mode
+
+Add `xfel` to `PATH`. On Windows, use `suniv-bootloader/tools/sunxi/xfel.exe`
+with its DLLs alongside it.
+
+During first-time setup on Windows, you can install the FEL WinUSB driver
+with Zadig before connecting the board.
+
+1. Run `suniv-bootloader/tools/sunxi/zadig-2.9.exe` and select
+   **Device → Create New Device**.
+2. Enter `Allwinner FEL Device` as the device name. In **USB ID**, enter `1F3A`
+   in the first field and `EFE8` in the second. Leave the third field blank.
+3. Select **WinUSB** and click **Install Driver**.
+
+Put the board into FEL mode and connect its USB OTG port to the computer.
+Run the following command to verify that XFEL can read the SoC ID.
+
+```sh
+xfel version
+```
+
+## Run from RAM
+
+First [build the application](../README.md#building-examples). These commands
+write only to DDR on the MangoPi R3.
+
+```sh
+xfel ddr f1c200s
+xfel write 0x80000000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin
+xfel exec 0x80000000
+```
+
+## Flash SPI NOR
+
+Confirm the board is in FEL mode. If Zephyr is running, enter `fel` in its shell
+to return to FEL. Package the application, then run each flash command in order.
+`xfel spinor write` erases the affected region. Stop if a command fails.
+
+```sh
+python suniv-bootloader/tools/mkcontainer.py --input zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin --output zephyr-suniv-examples/build/minimal/zephyr/zephyr.img --load 0x80000000 --entry 0x80000000
+xfel spinor write 0x00000000 build/bootloader-mangopi_r3/bootloader.bin
+xfel spinor write 0x00100000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.img
 xfel reset
 ```
 
-Flash layout:
-
-| Offset | Content |
+| Flash offset | Content |
 | --- | --- |
-| `0x000000` | bootloader |
-| `0x100000` | application image or container |
+| `0x000000` | Bootloader |
+| `0x100000` | Application container |
 | `0x900000` | LittleFS storage |
-
-The console is selected by the profile: MangoPi R3 uses UART1 PA2/PA3,
-Lichee Nano uses UART0 PE0/PE1, and Evlers Reel uses UART2 PE7 (TX) / PE8 (RX),
-all at 115200. To return to FEL from the Zephyr shell, run `fel`.

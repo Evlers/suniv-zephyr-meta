@@ -17,6 +17,7 @@ suniv-zephyr-workspace/
 ├── meta/                      # this repository
 │   ├── west.yml               # Zephyr, adapter, examples, components, bootloader and modules
 │   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
+│   ├── env.ps1                # Windows PowerShell environment
 │   ├── bootloader/            # board profiles
 │   │   ├── README.md          # build/flash guide
 │   │   ├── mangopi_r3/        # defconfig + board.json
@@ -53,62 +54,94 @@ contents.
 
 ## Environment setup
 
-Requirements: git, Python 3, west, an ARM GNU `arm-none-eabi` toolchain, and
-`xfel` for FEL loading.
+Install Git, Ninja, and an Arm GNU `arm-none-eabi` toolchain. The minimum
+Python and CMake versions follow the Zephyr version pinned in [west.yml](west.yml).
+Zephyr v4.5.0 requires Python 3.12 and CMake 3.28.0 or newer.
+FEL loading also requires `xfel`.
 
-To create a new workspace, create the topdir and the virtual environment inside
-it:
+### Create and activate the virtual environment
+
+For a new workspace, create the directory and then create `.venv`. In an
+existing workspace, create `.venv` from its root or activate it if it already
+exists for your host.
 
 ```sh
 mkdir suniv-zephyr-workspace
 cd suniv-zephyr-workspace
+python -m venv .venv
+```
 
-python3 -m venv .venv
+If your system only provides `python3`, use `python3 -m venv .venv`.
+
+Linux
+
+```sh
 . .venv/bin/activate
-pip install west
+```
 
+Windows PowerShell
+
+```powershell
+. .\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks scripts and local policy allows the change,
+run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` in the
+current session, then retry.
+
+### Initialize and install dependencies
+
+Initialize west and fetch the repositories for a new workspace. If the
+repositories are already present, skip to installing the build dependencies.
+
+```sh
+pip install west
 west init -m https://github.com/Evlers/suniv-zephyr-meta .
 west update
-pip install -r zephyr/scripts/requirements.txt
 ```
 
-Apply the ARM9 patch series on first use or after changing the Zephyr version:
+Install the build dependencies:
 
 ```sh
-west update
-zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr"
+pip install -r zephyr/scripts/requirements-base.txt -r suniv-bootloader/tools/kconfig/requirements.txt
 ```
 
-Revert them with:
+### Load the workspace environment
 
-```sh
-zephyr-suniv/patches/arm9/apply.sh "$PWD/zephyr" revert
-```
+After setup, load the appropriate script in each new terminal to configure the
+Zephyr paths and cross-toolchain. Run the following commands from the workspace
+root.
 
-### Activate
-
-After setup, activate the environment in every new shell:
+Linux
 
 ```sh
 source meta/env.sh
 ```
 
-`env.sh` sets:
+Windows PowerShell
 
-- `ZEPHYR_BASE=<workspace>/zephyr`
-- `SUNIV_MODULE_DIR=<workspace>/zephyr-suniv`
-- `COMPONENTS_MODULE_DIR=<workspace>/zephyr-components`
-- `SUNIV_EXAMPLES_DIR=<workspace>/zephyr-suniv-examples`
-- `ZEPHYR_EXTRA_MODULES=<workspace>/zephyr-suniv;<workspace>/zephyr-components`
-- `PATH` with `<workspace>/.venv/bin`
-- the cross-compilation toolchain
+```powershell
+& .\meta\env.ps1
+```
 
-Set the ARM toolchain before sourcing it if the default path is not used:
+On Windows, the script looks for Arm GCC on `PATH`. To select a toolchain,
+set the prefix before loading the environment. Use
+`export CROSS_COMPILE=/path/to/bin/arm-none-eabi-` on Linux or
+`$env:CROSS_COMPILE = 'C:/Arm Toolchain/bin/arm-none-eabi-'` in PowerShell.
+
+### Apply the ARM9 patches
+
+Apply the patches before the first build:
 
 ```sh
-export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile
-export CROSS_COMPILE=/path/to/gcc-arm-none-eabi/bin/arm-none-eabi-
-source meta/env.sh
+python zephyr-suniv/patches/arm9/apply.py
+```
+
+To revert the patches in the workspace's `zephyr/` checkout, pass the directory
+and `revert` explicitly:
+
+```sh
+python zephyr-suniv/patches/arm9/apply.py zephyr revert
 ```
 
 ## Modules
@@ -133,17 +166,15 @@ west list -f '{name} {path}'
 
 ## Building examples
 
-Each example uses its own build directory. Run the commands from the workspace
-root:
+After loading the workspace environment, build the minimal application for
+MangoPi R3 from the workspace root:
 
 ```sh
-source meta/env.sh
-west build -b mangopi_r3 \
-    -d zephyr-suniv-examples/build/spi_nor \
-    zephyr-suniv-examples/drivers/spi_nor
+west build -b mangopi_r3 -d zephyr-suniv-examples/build/minimal zephyr-suniv-examples/applications/minimal
 ```
 
-Build output goes to `zephyr-suniv-examples/build/<sample>/`.
+When switching examples, change both `-d` and the source path. If hosts share a
+checkout, use a separate build directory per host.
 
 | Example | Build directory (`-d`) | Source path |
 | --- | --- | --- |
@@ -160,66 +191,4 @@ Build output goes to `zephyr-suniv-examples/build/<sample>/`.
 
 ## Flashing
 
-Run the commands below from the workspace root. Connect the board's FEL USB
-device to the host; `xfel version` must enumerate it:
-
-```sh
-xfel version
-```
-
-### RAM run
-
-This is the normal development path; it writes DDR only, not SPI NOR:
-
-```sh
-xfel ddr f1c200s
-xfel write 0x80000000 zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin
-xfel exec 0x80000000
-```
-
-The console depends on the board: MangoPi R3 uses UART1 on PA2/PA3, while
-Lichee Nano uses UART0 on PE0/PE1. Connect it at 115200 (for example
-`/dev/ttyUSB0` or `/dev/ttyACM0`).
-
-### SPI NOR boot
-
-The bootloader layout is:
-
-| Offset | Content |
-| --- | --- |
-| `0x000000` | bootloader |
-| `0x100000` | application image or container |
-| `0x900000` | LittleFS storage |
-
-Build the bootloader with the target board profile (`mangopi_r3`,
-`lichee_nano` or `evlers_reel`), package a Zephyr image as a container, then
-write both. The board must be in FEL:
-
-```sh
-BOARD=evlers_reel  # or mangopi_r3 / lichee_nano
-cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
-cmake --build suniv-bootloader/build-$BOARD -j8
-
-python3 suniv-bootloader/tools/mkcontainer.py \
-    --input zephyr-suniv-examples/build/spi_nor/zephyr/zephyr.bin \
-    --output zephyr-suniv-examples/build/spi_nor/app.img \
-    --load 0x80000000 --entry 0x80000000
-
-xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
-xfel spinor write 0x00100000 zephyr-suniv-examples/build/spi_nor/app.img
-xfel reset
-```
-
-`xfel spinor write` erases as needed. To return to FEL from the Zephyr shell,
-run `fel`; `kernel reboot cold` is only a normal reboot when a bootable image
-exists.
-
-## Test records
-
-- Per-example method, serial logs and results:
-  each example's `README.md` under `zephyr-suniv-examples/...`;
-- Cross-example bring-up, MMU/cache and PLL notes are kept in the workspace
-  outside this repository;
-- Adapter status and driver support matrix:
-  `zephyr-suniv/README.md`.
+See [Bootloader build, FEL RAM loading, and SPI NOR flashing](bootloader/README.md).

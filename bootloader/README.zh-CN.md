@@ -25,41 +25,70 @@ profile 目录、命令执行目录、顶层工程目录解析。整个 profile 
 
 ## 构建
 
-在工作区根目录执行：
+先[激活虚拟环境](../README.zh-CN.md#创建并激活虚拟环境)并[加载工作区环境](../README.zh-CN.md#加载工作区环境)，
+然后在根目录执行。示例使用 MangoPi R3，换板时请同时更换应用构建目标和 Bootloader profile。
+
+Linux 使用默认的 Unix Makefiles 生成器。
 
 ```sh
-BOARD=evlers_reel    # 或 mangopi_r3 / lichee_nano
-cmake -S suniv-bootloader -B suniv-bootloader/build-$BOARD \
-    -DBOOTLOADER_DEFCONFIG=meta/bootloader/$BOARD/defconfig
-cmake --build suniv-bootloader/build-$BOARD -j8
+cmake -S suniv-bootloader -B build/bootloader-mangopi_r3 "-DBOOTLOADER_DEFCONFIG=$PWD/meta/bootloader/mangopi_r3/defconfig"
 ```
 
-产物为 `suniv-bootloader/build-$BOARD/bootloader.bin`。
+Windows 使用 Ninja。
 
-## 打包和烧录
+```powershell
+cmake -G Ninja -S suniv-bootloader -B build/bootloader-mangopi_r3 "-DBOOTLOADER_DEFCONFIG=$PWD/meta/bootloader/mangopi_r3/defconfig"
+```
 
-先构建应用，打包成 container，再写入 bootloader 和 container。板子必须已经在
-FEL：
+配置完成后执行构建。
 
 ```sh
-python3 suniv-bootloader/tools/mkcontainer.py \
-    --input  <app>/zephyr/zephyr.bin \
-    --output <app>/zephyr/zephyr.img \
-    --load 0x80000000 --entry 0x80000000
+cmake --build build/bootloader-mangopi_r3
+```
 
-xfel spinor write 0x00000000 suniv-bootloader/build-$BOARD/bootloader.bin
-xfel spinor write 0x00100000 <app>/zephyr/zephyr.img
+产物为 `build/bootloader-mangopi_r3/bootloader.bin`。
+
+## 连接 FEL
+
+将 `xfel` 加入 `PATH`。Windows 可使用 `suniv-bootloader/tools/sunxi/xfel.exe`，
+将其 DLL 保留在同一目录。
+
+首次配置 Windows 时，可以在连接开发板前用 Zadig 安装 FEL 的 WinUSB 驱动。
+
+1. 运行 `suniv-bootloader/tools/sunxi/zadig-2.9.exe`，选择 **Device → Create New Device**。
+2. 设备名填 `Allwinner FEL Device`。在 **USB ID** 的第一格填 `1F3A`、第二格填 `EFE8`，第三格留空。
+3. 选择 **WinUSB**，点击 **Install Driver**。
+
+让开发板进入 FEL 模式，再通过 USB OTG 口连接电脑。执行以下命令，确认 XFEL 能读到 SoC ID。
+
+```sh
+xfel version
+```
+
+## RAM 运行
+
+先[构建应用](../README.zh-CN.md#构建示例)。以下命令适用于 MangoPi R3，仅写 DDR。
+
+```sh
+xfel ddr f1c200s
+xfel write 0x80000000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin
+xfel exec 0x80000000
+```
+
+## SPI NOR 烧录
+
+确认板子处于 FEL。若正在运行 Zephyr，可在 Shell 中执行 `fel` 返回 FEL。先打包应用，再逐条烧录。
+`xfel spinor write` 会自动擦除涉及的区域，前一条失败时先停止。
+
+```sh
+python suniv-bootloader/tools/mkcontainer.py --input zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin --output zephyr-suniv-examples/build/minimal/zephyr/zephyr.img --load 0x80000000 --entry 0x80000000
+xfel spinor write 0x00000000 build/bootloader-mangopi_r3/bootloader.bin
+xfel spinor write 0x00100000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.img
 xfel reset
 ```
 
-Flash 布局：
-
-| 偏移 | 内容 |
+| Flash 偏移 | 内容 |
 | --- | --- |
-| `0x000000` | bootloader |
-| `0x100000` | 应用镜像或 container |
-| `0x900000` | LittleFS storage |
-
-控制台由 profile 决定：MangoPi R3 使用 UART1 PA2/PA3，Lichee Nano 使用
-UART0 PE0/PE1，Evlers Reel 使用 UART2 PE7（TX）/ PE8（RX），均为 115200。
-要从 Zephyr shell 回到 FEL，执行 `fel`。
+| `0x000000` | Bootloader |
+| `0x100000` | 应用容器 |
+| `0x900000` | LittleFS 存储 |
