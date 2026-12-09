@@ -7,6 +7,8 @@ manifest:
       url-base: https://github.com/zephyrproject-rtos
     - name: suniv
       url-base: https://github.com/Evlers
+    - name: lvgl
+      url-base: https://github.com/lvgl
 
   projects:
     - name: zephyr
@@ -16,6 +18,11 @@ manifest:
         name-allowlist:
           - picolibc
           - littlefs
+
+    - name: lvgl
+      remote: lvgl
+      revision: v9.6.0
+      path: modules/lib/gui/lvgl
 
     - name: zephyr-suniv
       remote: suniv
