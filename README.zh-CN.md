@@ -37,14 +37,14 @@ suniv-zephyr-workspace/
 
 ## 仓库
 
-- 适配仓库：[zephyr-suniv](../zephyr-suniv/README.md)
+- 适配仓库：[zephyr-suniv](https://github.com/Evlers/zephyr-suniv)
   - SoC：`soc/allwinner/suniv/`
   - 板级：`boards/allwinner/`
   - 驱动、devicetree binding、ARM9 补丁
-- 组件仓库：[zephyr-components](../zephyr-components/README.md)
+- 组件仓库：[zephyr-components](https://github.com/Evlers/zephyr-components)
   - SoC 外部器件驱动：面板、触摸、PMIC、音频、传感器
   - devicetree binding 和 vendor prefix
-- 示例仓库：[zephyr-suniv-examples](../zephyr-suniv-examples/README.md)
+- 示例仓库：[zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples)
   - 驱动示例：`drivers/`
   - 应用示例：`applications/`
 - Bootloader：[suniv-bootloader](https://github.com/Evlers/suniv-bootloader)
@@ -160,23 +160,12 @@ west list -f '{name} {path}'
 加载工作区环境后，在根目录构建 MangoPi R3 的最小应用：
 
 ```sh
-west build -b mangopi_r3 -d zephyr-suniv-examples/build/minimal zephyr-suniv-examples/applications/minimal
+west build -b mangopi_r3 -d build/minimal zephyr-suniv-examples/applications/minimal
 ```
 
 更换示例时，同时替换 `-d` 和源路径。共用源码时，各系统使用各自的构建目录。
-
-| 示例 | 构建目录（`-d`） | 源路径 |
-| --- | --- | --- |
-| 驱动：SPI NOR | `zephyr-suniv-examples/build/spi_nor` | `zephyr-suniv-examples/drivers/spi_nor` |
-| 驱动：DMA | `zephyr-suniv-examples/build/dma` | `zephyr-suniv-examples/drivers/dma` |
-| 驱动：GPIO | `zephyr-suniv-examples/build/gpio` | `zephyr-suniv-examples/drivers/gpio` |
-| 驱动：SD/MMC | `zephyr-suniv-examples/build/mmc` | `zephyr-suniv-examples/drivers/mmc` |
-| 驱动：counter | `zephyr-suniv-examples/build/counter` | `zephyr-suniv-examples/drivers/counter` |
-| 驱动：PWM | `zephyr-suniv-examples/build/evlers-reel-pwm` | `zephyr-suniv-examples/drivers/pwm` |
-| 驱动：RGB 显示 | `zephyr-suniv-examples/build/evlers-reel-display` | `zephyr-suniv-examples/drivers/display` |
-| 应用：minimal | `zephyr-suniv-examples/build/minimal` | `zephyr-suniv-examples/applications/minimal` |
-| 应用：LittleFS | `zephyr-suniv-examples/build/littlefs` | `zephyr-suniv-examples/applications/littlefs` |
-| 应用：音频 | `zephyr-suniv-examples/build/evlers-reel-audio` | `zephyr-suniv-examples/applications/audio` |
+每个示例的 README 都给出构建命令和源路径；完整列表见
+[zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples)。
 
 ## 烧录
 

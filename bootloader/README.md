@@ -80,7 +80,7 @@ write only to DDR on the MangoPi R3.
 
 ```sh
 xfel ddr f1c200s
-xfel write 0x80000000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin
+xfel write 0x80000000 build/minimal/zephyr/zephyr.bin
 xfel exec 0x80000000
 ```
 
@@ -91,9 +91,9 @@ to return to FEL. Package the application, then run each flash command in order.
 `xfel spinor write` erases the affected region. Stop if a command fails.
 
 ```sh
-python suniv-bootloader/tools/mkcontainer.py --input zephyr-suniv-examples/build/minimal/zephyr/zephyr.bin --output zephyr-suniv-examples/build/minimal/zephyr/zephyr.img --load 0x80000000 --entry 0x80000000
+python suniv-bootloader/tools/mkcontainer.py --input build/minimal/zephyr/zephyr.bin --output build/minimal/zephyr/zephyr.img --load 0x80000000 --entry 0x80000000
 xfel spinor write 0x00000000 build/bootloader-mangopi_r3/bootloader.bin
-xfel spinor write 0x00100000 zephyr-suniv-examples/build/minimal/zephyr/zephyr.img
+xfel spinor write 0x00100000 build/minimal/zephyr/zephyr.img
 xfel reset
 ```
 

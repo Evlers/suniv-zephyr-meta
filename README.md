@@ -38,14 +38,14 @@ contents.
 
 ## Repositories
 
-- Adapter: [zephyr-suniv](../zephyr-suniv/README.md)
+- Adapter: [zephyr-suniv](https://github.com/Evlers/zephyr-suniv)
   - SoCs: `soc/allwinner/suniv/`
   - Boards: `boards/allwinner/`
   - Drivers, devicetree bindings, ARM9 patches
-- Components: [zephyr-components](../zephyr-components/README.md)
+- Components: [zephyr-components](https://github.com/Evlers/zephyr-components)
   - Reusable drivers for off-SoC components: panels, touch, PMIC, audio, sensors
   - Devicetree bindings and vendor prefixes
-- Examples: [zephyr-suniv-examples](../zephyr-suniv-examples/README.md)
+- Examples: [zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples)
   - Driver examples: `drivers/`
   - Application examples: `applications/`
 - Bootloader: [suniv-bootloader](https://github.com/Evlers/suniv-bootloader)
@@ -170,24 +170,13 @@ After loading the workspace environment, build the minimal application for
 MangoPi R3 from the workspace root:
 
 ```sh
-west build -b mangopi_r3 -d zephyr-suniv-examples/build/minimal zephyr-suniv-examples/applications/minimal
+west build -b mangopi_r3 -d build/minimal zephyr-suniv-examples/applications/minimal
 ```
 
 When switching examples, change both `-d` and the source path. If hosts share a
-checkout, use a separate build directory per host.
-
-| Example | Build directory (`-d`) | Source path |
-| --- | --- | --- |
-| Driver: SPI NOR | `zephyr-suniv-examples/build/spi_nor` | `zephyr-suniv-examples/drivers/spi_nor` |
-| Driver: DMA | `zephyr-suniv-examples/build/dma` | `zephyr-suniv-examples/drivers/dma` |
-| Driver: GPIO | `zephyr-suniv-examples/build/gpio` | `zephyr-suniv-examples/drivers/gpio` |
-| Driver: SD/MMC | `zephyr-suniv-examples/build/mmc` | `zephyr-suniv-examples/drivers/mmc` |
-| Driver: counter | `zephyr-suniv-examples/build/counter` | `zephyr-suniv-examples/drivers/counter` |
-| Driver: PWM | `zephyr-suniv-examples/build/evlers-reel-pwm` | `zephyr-suniv-examples/drivers/pwm` |
-| Driver: RGB display | `zephyr-suniv-examples/build/evlers-reel-display` | `zephyr-suniv-examples/drivers/display` |
-| Application: minimal | `zephyr-suniv-examples/build/minimal` | `zephyr-suniv-examples/applications/minimal` |
-| Application: LittleFS | `zephyr-suniv-examples/build/littlefs` | `zephyr-suniv-examples/applications/littlefs` |
-| Application: audio | `zephyr-suniv-examples/build/evlers-reel-audio` | `zephyr-suniv-examples/applications/audio` |
+checkout, use a separate build directory per host. Each example's README has its
+build command and source path; the full list is in
+[zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples).
 
 ## Flashing
 
