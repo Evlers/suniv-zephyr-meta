@@ -36,12 +36,12 @@ manifest:
 
     - name: zephyr-components
       remote: suniv
-      revision: 24471f847873abe6d1ec93ecafa68b3d8520b194
+      revision: main
       path: zephyr-components
 
     - name: suniv-bootloader
       remote: suniv
-      revision: 036747c664cd806d93f14a432163162a39cc2190
+      revision: master
       path: suniv-bootloader
 
   self:
