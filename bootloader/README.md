@@ -79,7 +79,7 @@ First [build the application](../README.md#building-examples). These commands
 write only to DDR on the MangoPi R3.
 
 ```sh
-xfel ddr f1c200s
+xfel ddr
 xfel write 0x80000000 build/minimal/zephyr/zephyr.bin
 xfel exec 0x80000000
 ```

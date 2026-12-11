@@ -70,7 +70,7 @@ xfel version
 先[构建应用](../README.zh-CN.md#构建示例)。以下命令适用于 MangoPi R3，仅写 DDR。
 
 ```sh
-xfel ddr f1c200s
+xfel ddr
 xfel write 0x80000000 build/minimal/zephyr/zephyr.bin
 xfel exec 0x80000000
 ```
