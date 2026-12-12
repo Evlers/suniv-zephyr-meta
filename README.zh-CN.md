@@ -145,11 +145,12 @@ manifest：
 | --- | --- |
 | `picolibc` | 当前所有示例 |
 | `littlefs` | LittleFS 示例/配置 |
+| `fatfs` | Evlers Reel 综合诊断的 USB 大容量存储 FAT 卷 |
 | `nanopb` | esp-hosted 示例的 RPC 序列化 |
 | `mbedtls` | Zephyr Wi-Fi 协议栈使用的加密模块 |
 | `tf-psa-crypto` | Zephyr Wi-Fi 协议栈使用的 PSA 加密模块 |
 
-`picolibc`、`littlefs` 来自过滤后的 Zephyr manifest；`zephyr-components`、
+`picolibc`、`littlefs`、`fatfs` 来自过滤后的 Zephyr manifest；`zephyr-components`、
 `nanopb`、`mbedtls`、`tf-psa-crypto` 是在 `meta/west.yml` 中显式固定版本的
 project。`zephyr-components` 提供 SoC 外部器件的可复用驱动。增加 Zephyr
 自带模块时，把 west project 名追加到 allowlist，然后运行 `west update`。

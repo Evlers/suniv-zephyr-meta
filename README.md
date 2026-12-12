@@ -153,11 +153,12 @@ filtered with `name-allowlist`:
 | --- | --- |
 | `picolibc` | all current samples |
 | `littlefs` | the LittleFS sample/configuration |
+| `fatfs` | FAT volumes for USB mass storage in the Evlers Reel diagnostics |
 | `nanopb` | RPC serialization for the esp-hosted example |
 | `mbedtls` | crypto module used by the Zephyr Wi-Fi stack |
 | `tf-psa-crypto` | PSA crypto module used by the Zephyr Wi-Fi stack |
 
-`picolibc` and `littlefs` come from the filtered Zephyr manifest;
+`picolibc`, `littlefs` and `fatfs` come from the filtered Zephyr manifest;
 `zephyr-components`, `nanopb`, `mbedtls` and `tf-psa-crypto` are explicit
 projects pinned in `meta/west.yml`. `zephyr-components` provides reusable
 drivers for components outside the SoC.

@@ -18,6 +18,7 @@ manifest:
         name-allowlist:
           - picolibc
           - littlefs
+          - fatfs
 
     - name: lvgl
       remote: lvgl
