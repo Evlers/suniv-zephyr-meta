@@ -122,18 +122,18 @@ Windows 从 `PATH` 查找 Arm GCC。需要指定工具链时，加载前在 Linu
 `export CROSS_COMPILE=/path/to/bin/arm-none-eabi-`，或在 PowerShell 执行
 `$env:CROSS_COMPILE = 'C:/Arm Toolchain/bin/arm-none-eabi-'`。
 
-### 应用 ARM9 补丁
+### 应用补丁
 
-首次构建前应用 ARM9 补丁：
+首次构建前应用所有补丁系列：
 
 ```sh
-python zephyr-suniv/patches/arm9/apply.py
+python zephyr-suniv/patches/apply.py
 ```
 
 撤销工作区 `zephyr/` 中的补丁时，显式传入目录和 `revert`：
 
 ```sh
-python zephyr-suniv/patches/arm9/apply.py zephyr revert
+python zephyr-suniv/patches/apply.py zephyr revert
 ```
 
 ## 模块
@@ -145,11 +145,15 @@ manifest：
 | --- | --- |
 | `picolibc` | 当前所有示例 |
 | `littlefs` | LittleFS 示例/配置 |
+| `nanopb` | esp-hosted 示例的 RPC 序列化 |
+| `mbedtls` | Zephyr Wi-Fi 协议栈使用的加密模块 |
+| `tf-psa-crypto` | Zephyr Wi-Fi 协议栈使用的 PSA 加密模块 |
 
-`picolibc`、`littlefs` 来自过滤后的 Zephyr manifest；`zephyr-components` 是在
-`meta/west.yml` 中显式固定版本的 project。
-`zephyr-components` 提供 SoC 外部器件的可复用驱动。增加 Zephyr 自带模块时，
-把 west project 名追加到 allowlist，然后运行 `west update`。列出所有 project：
+`picolibc`、`littlefs` 来自过滤后的 Zephyr manifest；`zephyr-components`、
+`nanopb`、`mbedtls`、`tf-psa-crypto` 是在 `meta/west.yml` 中显式固定版本的
+project。`zephyr-components` 提供 SoC 外部器件的可复用驱动。增加 Zephyr
+自带模块时，把 west project 名追加到 allowlist，然后运行 `west update`。
+列出所有 project：
 
 ```sh
 west list -f '{name} {path}'

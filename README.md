@@ -129,19 +129,19 @@ set the prefix before loading the environment. Use
 `export CROSS_COMPILE=/path/to/bin/arm-none-eabi-` on Linux or
 `$env:CROSS_COMPILE = 'C:/Arm Toolchain/bin/arm-none-eabi-'` in PowerShell.
 
-### Apply the ARM9 patches
+### Apply the patches
 
-Apply the patches before the first build:
+Apply every patch series before the first build:
 
 ```sh
-python zephyr-suniv/patches/arm9/apply.py
+python zephyr-suniv/patches/apply.py
 ```
 
 To revert the patches in the workspace's `zephyr/` checkout, pass the directory
 and `revert` explicitly:
 
 ```sh
-python zephyr-suniv/patches/arm9/apply.py zephyr revert
+python zephyr-suniv/patches/apply.py zephyr revert
 ```
 
 ## Modules
@@ -153,10 +153,14 @@ filtered with `name-allowlist`:
 | --- | --- |
 | `picolibc` | all current samples |
 | `littlefs` | the LittleFS sample/configuration |
+| `nanopb` | RPC serialization for the esp-hosted example |
+| `mbedtls` | crypto module used by the Zephyr Wi-Fi stack |
+| `tf-psa-crypto` | PSA crypto module used by the Zephyr Wi-Fi stack |
 
 `picolibc` and `littlefs` come from the filtered Zephyr manifest;
-`zephyr-components` is an explicit project pinned in `meta/west.yml`.
-`zephyr-components` provides reusable drivers for components outside the SoC.
+`zephyr-components`, `nanopb`, `mbedtls` and `tf-psa-crypto` are explicit
+projects pinned in `meta/west.yml`. `zephyr-components` provides reusable
+drivers for components outside the SoC.
 Add a Zephyr-provided module by appending its project name to the allowlist and
 running `west update`. List all projects with:
 

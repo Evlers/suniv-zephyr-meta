@@ -44,5 +44,22 @@ manifest:
       revision: master
       path: suniv-bootloader
 
+    # Protocol buffer runtime and generator used by the upstream
+    # esp-hosted-mcu transport core (selects NANOPB).
+    - name: nanopb
+      remote: zephyrproject
+      revision: 0f6d088e777a33dd7b54297f137ef10d745c5da8
+      path: modules/lib/nanopb
+
+    # Crypto modules selected by the Zephyr Wi-Fi/network stack.
+    - name: mbedtls
+      remote: zephyrproject
+      revision: c43f34b93797e81fd0257c30004dcd0ae332ae51
+      path: modules/crypto/mbedtls
+    - name: tf-psa-crypto
+      remote: zephyrproject
+      revision: 765af96a20a2b408474dcd950372ba9af4d26b62
+      path: modules/crypto/tf-psa-crypto
+
   self:
     path: meta
