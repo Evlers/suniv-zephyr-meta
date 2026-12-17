@@ -35,6 +35,11 @@ manifest:
       revision: main
       path: zephyr-suniv-examples
 
+    - name: zephyr-device-drivers
+      remote: suniv
+      revision: main
+      path: zephyr-device-drivers
+
     - name: zephyr-components
       remote: suniv
       revision: main

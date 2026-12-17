@@ -15,7 +15,7 @@ suniv-zephyr-workspace/
 ├── .venv/                     # Python/west environment
 ├── .west/                     # west init
 ├── meta/                      # this repository
-│   ├── west.yml               # Zephyr, adapter, examples, components, bootloader and modules
+│   ├── west.yml               # Zephyr, adapter, examples, device drivers, components, bootloader and modules
 │   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
 │   ├── env.ps1                # Windows PowerShell environment
 │   ├── bootloader/            # board profiles
@@ -28,13 +28,14 @@ suniv-zephyr-workspace/
 ├── zephyr/                    # west project: Zephyr v4.5.0 + ARM9 patches
 ├── modules/                   # west project: imported modules
 ├── zephyr-suniv/              # west project: adapter
-├── zephyr-components/         # west project: off-SoC component drivers
+├── zephyr-device-drivers/     # west project: off-SoC device drivers
+├── zephyr-components/         # west project: libraries, protocols and tools
 ├── zephyr-suniv-examples/     # west project: examples
 └── suniv-bootloader/          # west project: bootloader
 ```
 
-The adapter, component and examples repositories describe only their own
-contents.
+The adapter, device-driver, component and examples repositories describe only
+their own contents.
 
 ## Repositories
 
@@ -42,9 +43,12 @@ contents.
   - SoCs: `soc/allwinner/suniv/`
   - Boards: `boards/allwinner/`
   - Drivers, devicetree bindings, ARM9 patches
-- Components: [zephyr-components](https://github.com/Evlers/zephyr-components)
+- Device drivers: [zephyr-device-drivers](https://github.com/Evlers/zephyr-device-drivers)
   - Reusable drivers for off-SoC components: panels, touch, PMIC, audio, sensors
   - Devicetree bindings and vendor prefixes
+- Components: [zephyr-components](https://github.com/Evlers/zephyr-components)
+  - Reusable non-driver software components: libraries, protocol stacks and host tools
+  - `tools/` is host-side only and not part of the firmware build
 - Examples: [zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples)
   - Driver examples: `drivers/`
   - Application examples: `applications/`
@@ -159,9 +163,11 @@ filtered with `name-allowlist`:
 | `tf-psa-crypto` | PSA crypto module used by the Zephyr Wi-Fi stack |
 
 `picolibc`, `littlefs` and `fatfs` come from the filtered Zephyr manifest;
-`zephyr-components`, `nanopb`, `mbedtls` and `tf-psa-crypto` are explicit
-projects pinned in `meta/west.yml`. `zephyr-components` provides reusable
-drivers for components outside the SoC.
+`zephyr-device-drivers`, `zephyr-components`, `nanopb`, `mbedtls` and
+`tf-psa-crypto` are explicit projects pinned in `meta/west.yml`.
+`zephyr-device-drivers` provides reusable drivers for components outside the
+SoC; `zephyr-components` provides reusable libraries, protocol stacks and
+host-side tools.
 Add a Zephyr-provided module by appending its project name to the allowlist and
 running `west update`. List all projects with:
 

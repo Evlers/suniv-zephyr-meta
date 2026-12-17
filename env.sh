@@ -8,7 +8,8 @@
 #   <workspace>/meta                    this manifest/tooling repository
 #   <workspace>/zephyr                  upstream Zephyr v4.5.0 + ARM9 patches
 #   <workspace>/zephyr-suniv            suniv adapter module (SoC + boards)
-#   <workspace>/zephyr-components       reusable external component drivers
+#   <workspace>/zephyr-device-drivers   reusable external device drivers
+#   <workspace>/zephyr-components       reusable libraries, protocols and tools
 #   <workspace>/zephyr-suniv-examples   driver and application examples
 #   <workspace>/.venv                   Python/west environment
 #
@@ -25,10 +26,11 @@ fi
 export ZEPHYR_BASE
 
 export SUNIV_MODULE_DIR="$_suniv_workspace/zephyr-suniv"
+export DEVICE_DRIVERS_MODULE_DIR="$_suniv_workspace/zephyr-device-drivers"
 export COMPONENTS_MODULE_DIR="$_suniv_workspace/zephyr-components"
 export SUNIV_EXAMPLES_DIR="$_suniv_workspace/zephyr-suniv-examples"
 export SUNIV_BUILD_DIR="${SUNIV_BUILD_DIR:-$_suniv_workspace/build}"
-export ZEPHYR_EXTRA_MODULES="$SUNIV_MODULE_DIR;$COMPONENTS_MODULE_DIR"
+export ZEPHYR_EXTRA_MODULES="$SUNIV_MODULE_DIR;$DEVICE_DRIVERS_MODULE_DIR;$COMPONENTS_MODULE_DIR"
 
 export ZEPHYR_TOOLCHAIN_VARIANT="${ZEPHYR_TOOLCHAIN_VARIANT:-cross-compile}"
 export CROSS_COMPILE="${CROSS_COMPILE:-/usr/local/arm/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-}"
@@ -39,6 +41,9 @@ if [ ! -d "$ZEPHYR_BASE" ]; then
 fi
 if [ ! -d "$SUNIV_MODULE_DIR" ]; then
 	echo "env.sh: suniv adapter module not found: $SUNIV_MODULE_DIR" >&2
+fi
+if [ ! -d "$DEVICE_DRIVERS_MODULE_DIR" ]; then
+	echo "env.sh: device drivers module not found: $DEVICE_DRIVERS_MODULE_DIR" >&2
 fi
 if [ ! -d "$COMPONENTS_MODULE_DIR" ]; then
 	echo "env.sh: components module not found: $COMPONENTS_MODULE_DIR" >&2

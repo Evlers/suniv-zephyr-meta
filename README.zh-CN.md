@@ -15,7 +15,7 @@ suniv-zephyr-workspace/
 ├── .venv/                     # Python/west 环境
 ├── .west/                     # west init 生成
 ├── meta/                      # 本仓库
-│   ├── west.yml               # Zephyr、适配仓库、示例仓库、组件仓库、bootloader 和模块
+│   ├── west.yml               # Zephyr、适配仓库、示例仓库、器件驱动仓库、组件仓库、bootloader 和模块
 │   ├── env.sh                 # ZEPHYR_BASE / ZEPHYR_EXTRA_MODULES / ZEPHYR_TOOLCHAIN_VARIANT
 │   ├── env.ps1                # Windows PowerShell 环境入口
 │   ├── bootloader/            # 板级 profile
@@ -28,12 +28,13 @@ suniv-zephyr-workspace/
 ├── zephyr/                    # west project：Zephyr v4.5.0 + ARM9 补丁
 ├── modules/                   # west project：导入模块
 ├── zephyr-suniv/              # west project：适配仓库
-├── zephyr-components/         # west project：SoC 外部器件驱动
+├── zephyr-device-drivers/     # west project：SoC 外部器件驱动
+├── zephyr-components/         # west project：库、协议和工具
 ├── zephyr-suniv-examples/     # west project：示例仓库
 └── suniv-bootloader/          # west project：bootloader
 ```
 
-适配仓库、组件仓库和示例仓库的 README 只描述各自仓库内容。
+适配仓库、器件驱动仓库、组件仓库和示例仓库的 README 只描述各自仓库内容。
 
 ## 仓库
 
@@ -41,9 +42,12 @@ suniv-zephyr-workspace/
   - SoC：`soc/allwinner/suniv/`
   - 板级：`boards/allwinner/`
   - 驱动、devicetree binding、ARM9 补丁
-- 组件仓库：[zephyr-components](https://github.com/Evlers/zephyr-components)
+- 器件驱动仓库：[zephyr-device-drivers](https://github.com/Evlers/zephyr-device-drivers)
   - SoC 外部器件驱动：面板、触摸、PMIC、音频、传感器
   - devicetree binding 和 vendor prefix
+- 组件仓库：[zephyr-components](https://github.com/Evlers/zephyr-components)
+  - 可复用非驱动软件组件：库、协议栈和主机侧工具
+  - `tools/` 仅为主机侧脚本，不参与固件构建
 - 示例仓库：[zephyr-suniv-examples](https://github.com/Evlers/zephyr-suniv-examples)
   - 驱动示例：`drivers/`
   - 应用示例：`applications/`
@@ -150,9 +154,11 @@ manifest：
 | `mbedtls` | Zephyr Wi-Fi 协议栈使用的加密模块 |
 | `tf-psa-crypto` | Zephyr Wi-Fi 协议栈使用的 PSA 加密模块 |
 
-`picolibc`、`littlefs`、`fatfs` 来自过滤后的 Zephyr manifest；`zephyr-components`、
-`nanopb`、`mbedtls`、`tf-psa-crypto` 是在 `meta/west.yml` 中显式固定版本的
-project。`zephyr-components` 提供 SoC 外部器件的可复用驱动。增加 Zephyr
+`picolibc`、`littlefs`、`fatfs` 来自过滤后的 Zephyr manifest；
+`zephyr-device-drivers`、`zephyr-components`、`nanopb`、`mbedtls`、
+`tf-psa-crypto` 是在 `meta/west.yml` 中显式固定版本的 project。
+`zephyr-device-drivers` 提供 SoC 外部器件的可复用驱动；`zephyr-components`
+提供可复用的库、协议栈和主机侧工具。增加 Zephyr
 自带模块时，把 west project 名追加到 allowlist，然后运行 `west update`。
 列出所有 project：
 
