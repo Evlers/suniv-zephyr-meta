@@ -23,6 +23,10 @@
 profile 目录、命令执行目录、顶层工程目录解析。整个 profile 可以整体移动，
 不需要修改文件内容。
 
+三个板型均使用 `CONFIG_BOOT_USING_WATCHDOG=n`。普通示例无需喂狗或确认启动。
+若板上的旧 Bootloader 会累计未确认启动次数，请先更新 Bootloader，再安装普通
+应用。两份镜像都应使用新的构建目录。
+
 ## 构建
 
 先[激活虚拟环境](../README.zh-CN.md#创建并激活虚拟环境)并[加载工作区环境](../README.zh-CN.md#加载工作区环境)，

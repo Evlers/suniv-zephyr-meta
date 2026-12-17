@@ -25,6 +25,12 @@ are resolved from the profile directory first, then from the command execution
 directory, then from the top-level project directory. The profile can move as
 a unit without editing its contents.
 
+All three profiles leave `CONFIG_BOOT_USING_WATCHDOG=n`. The standard
+examples do not feed a boot watchdog or acknowledge boot attempts. When
+upgrading a board that counts unconfirmed boots, replace that Bootloader
+before installing a standard application. Build both images in fresh
+output directories.
+
 ## Build
 
 [Activate the virtual environment](../README.md#create-and-activate-the-virtual-environment)
